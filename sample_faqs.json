@@ -1,0 +1,14 @@
+[
+  {"question": "How do I reset my password?", "answer": "Go to Settings > Account > Security and click 'Reset password'. We'll email you a reset link that's valid for 30 minutes."},
+  {"question": "How much does the Pro plan cost?", "answer": "The Pro plan is $12 per user per month, billed annually, or $15 per user per month billed monthly."},
+  {"question": "Can I cancel my subscription anytime?", "answer": "Yes, you can cancel anytime from Settings > Billing > Cancel plan. You'll keep access until the end of your current billing period."},
+  {"question": "Do you offer a free trial?", "answer": "Yes, every new account gets a 14-day free trial of the Pro plan, no credit card required."},
+  {"question": "How do I invite team members?", "answer": "Go to Settings > Team > Invite members, then enter their email addresses. They'll get an invite link by email."},
+  {"question": "Is there a mobile app?", "answer": "Yes, Loop is available on both iOS and Android. Search for 'Loop' in the App Store or Google Play."},
+  {"question": "What payment methods do you accept?", "answer": "We accept all major credit cards (Visa, Mastercard, Amex) as well as PayPal. Enterprise plans can be paid via bank transfer."},
+  {"question": "How do I export my data?", "answer": "Go to Settings > Data > Export, choose CSV or JSON, and we'll email you a download link when the export is ready."},
+  {"question": "Do you support single sign-on (SSO)?", "answer": "SSO via Google, Microsoft, and SAML 2.0 is available on the Enterprise plan."},
+  {"question": "What happens to my data if I cancel?", "answer": "Your data is kept for 30 days after cancellation in case you want to reactivate, then it's permanently deleted."},
+  {"question": "How do I contact customer support?", "answer": "You can reach us via the in-app chat, or email support@loop.example — we typically reply within a few hours."},
+  {"question": "Can I change my billing email?", "answer": "Yes, go to Settings > Billing > Billing contact and update the email address there."}
+]

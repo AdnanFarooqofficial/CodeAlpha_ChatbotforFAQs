@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loop Help Desk — FAQ Chatbot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B2A4A; --ink-soft:#2E3F63; --paper:#FAF7F0; --paper-dim:#F1ECE0;
+    --gold:#C9A961; --gold-soft:#E4D3A3; --rose:#B85C56; --charcoal:#2B2B28;
+    --line:#DDD4C0; --bubble-bot:#FFFFFF; --bubble-user:#1B2A4A;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--paper); color:var(--charcoal);
+    font-family:'IBM Plex Sans', sans-serif; min-height:100vh; padding:40px 20px;
+  }
+  .wrap{max-width:720px; margin:0 auto;}
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.14em;
+    text-transform:uppercase; color:var(--rose); margin:0 0 6px 0;
+  }
+  h1{font-family:'Fraunces', serif; font-weight:600; font-size:34px; margin:0 0 8px 0; color:var(--ink);}
+  .sub{font-size:14px; color:var(--ink-soft); opacity:0.75; margin:0 0 28px 0; max-width:58ch;}
+
+  .chat-card{
+    border:1px solid var(--line); border-radius:4px; background:var(--paper-dim);
+    display:flex; flex-direction:column; overflow:hidden;
+    box-shadow:0 14px 34px -20px rgba(27,42,74,0.18);
+  }
+  .chat-header{
+    display:flex; align-items:center; gap:10px; padding:14px 18px;
+    border-bottom:1px solid var(--line); background:var(--paper);
+  }
+  .avatar{
+    width:28px; height:28px; border-radius:50%; background:var(--ink);
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .avatar svg{width:14px;height:14px;stroke:var(--gold-soft);}
+  .chat-header .name{font-family:'IBM Plex Mono', monospace; font-size:12px; letter-spacing:0.04em; color:var(--ink);}
+  .chat-header .status{font-size:10.5px; color:var(--ink-soft); opacity:0.6;}
+
+  .messages{
+    flex:1; overflow-y:auto; padding:20px 18px; display:flex; flex-direction:column; gap:14px;
+    max-height:440px; min-height:440px;
+  }
+  .msg{max-width:80%; display:flex; flex-direction:column; gap:4px;}
+  .msg.bot{align-self:flex-start;}
+  .msg.user{align-self:flex-end; align-items:flex-end;}
+  .bubble{
+    padding:11px 14px; border-radius:3px; font-size:14.5px; line-height:1.45;
+  }
+  .msg.bot .bubble{
+    background:var(--bubble-bot); border:1px solid var(--line); color:var(--charcoal);
+    border-bottom-left-radius:0;
+  }
+  .msg.user .bubble{
+    background:var(--bubble-user); color:var(--paper); border-bottom-right-radius:0;
+  }
+  .meta{
+    font-family:'IBM Plex Mono', monospace; font-size:10px; color:var(--ink-soft); opacity:0.55;
+  }
+  .alt-list{margin-top:6px; display:flex; flex-direction:column; gap:4px;}
+  .alt-btn{
+    text-align:left; background:none; border:1px dashed var(--line); border-radius:3px;
+    padding:6px 10px; font-family:'IBM Plex Sans', sans-serif; font-size:12.5px;
+    color:var(--ink-soft); cursor:pointer; transition:border-color 0.15s ease, color 0.15s ease;
+  }
+  .alt-btn:hover{border-color:var(--gold); color:var(--ink);}
+
+  .typing{display:flex; gap:4px; padding:11px 14px;}
+  .typing span{
+    width:5px; height:5px; border-radius:50%; background:var(--ink-soft); opacity:0.4;
+    animation:bounce 1s infinite ease-in-out;
+  }
+  .typing span:nth-child(2){animation-delay:0.15s;}
+  .typing span:nth-child(3){animation-delay:0.3s;}
+  @keyframes bounce{0%,60%,100%{transform:translateY(0); opacity:0.4;} 30%{transform:translateY(-4px); opacity:1;}}
+
+  .input-row{
+    display:flex; gap:10px; padding:14px 16px; border-top:1px solid var(--line); background:var(--paper);
+  }
+  input[type=text]{
+    flex:1; border:1px solid var(--line); border-radius:2px; padding:11px 13px;
+    font-family:'IBM Plex Sans', sans-serif; font-size:14px; background:var(--paper-dim); color:var(--charcoal);
+  }
+  input[type=text]:focus{outline:none; border-color:var(--gold);}
+  .send-btn{
+    font-family:'IBM Plex Mono', monospace; font-size:12px; letter-spacing:0.06em; text-transform:uppercase;
+    background:var(--ink); color:var(--paper); border:none; border-radius:2px; padding:0 20px; cursor:pointer;
+    transition:background 0.15s ease;
+  }
+  .send-btn:hover{background:var(--ink-soft);}
+  .send-btn:disabled{opacity:0.5; cursor:not-allowed;}
+
+  .suggestions{display:flex; flex-wrap:wrap; gap:8px; margin-top:18px;}
+  .chip{
+    font-family:'IBM Plex Mono', monospace; font-size:11.5px; border:1px solid var(--line);
+    background:var(--paper); border-radius:20px; padding:7px 14px; cursor:pointer; color:var(--ink-soft);
+    transition:border-color 0.15s ease, color 0.15s ease;
+  }
+  .chip:hover{border-color:var(--gold); color:var(--ink);}
+
+  footer{
+    margin-top:28px; font-family:'IBM Plex Mono', monospace; font-size:10.5px; color:var(--ink-soft);
+    opacity:0.55; text-align:center;
+  }
+
+  @media(max-width:640px){
+    .messages{min-height:360px; max-height:380px;}
+    .msg{max-width:92%;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Task 2</p>
+  <h1>Frequently Asked Questions</h1>
+  <p class="sub">A FAQ is a curated list of questions and answers designed to address aspects of a topic that are important, often unknown or misunderstood.</p>
+
+  <div class="chat-card">
+    <div class="chat-header">
+      <div class="avatar">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+      </div>
+      <div>
+        <div class="name">FAQ-BOT</div>
+        <div class="status">Matching against 12 FAQs · TF-IDF cosine similarity</div>
+      </div>
+    </div>
+    <div class="messages" id="messages"></div>
+    <div class="input-row">
+      <input type="text" id="userInput" placeholder="Type a question… (e.g. how do I get a refund)" autocomplete="off">
+      <button class="send-btn" id="sendBtn">Send</button>
+    </div>
+  </div>
+
+  <div class="suggestions" id="suggestions"></div>
+
+  <footer>Adnan Farooq</footer>
+</div>
+
+<script>
+/* ---------------------------------------------------------------------
+   FAQ bank
+--------------------------------------------------------------------- */
+const FAQS = [
+  {q:"How do I reset my password?", a:"Go to Settings > Account > Security and click 'Reset password'. We'll email you a reset link that's valid for 30 minutes."},
+  {q:"How much does the Pro plan cost?", a:"The Pro plan is $12 per user per month, billed annually, or $15 per user per month billed monthly."},
+  {q:"Can I cancel my subscription anytime?", a:"Yes, you can cancel anytime from Settings > Billing > Cancel plan. You'll keep access until the end of your current billing period."},
+  {q:"Do you offer a free trial?", a:"Yes, every new account gets a 14-day free trial of the Pro plan, no credit card required."},
+  {q:"How do I invite team members?", a:"Go to Settings > Team > Invite members, then enter their email addresses. They'll get an invite link by email."},
+  {q:"Is there a mobile app?", a:"Yes, Loop is available on both iOS and Android. Search for 'Loop' in the App Store or Google Play."},
+  {q:"What payment methods do you accept?", a:"We accept all major credit cards (Visa, Mastercard, Amex) as well as PayPal. Enterprise plans can be paid via bank transfer."},
+  {q:"How do I export my data?", a:"Go to Settings > Data > Export, choose CSV or JSON, and we'll email you a download link when the export is ready."},
+  {q:"Do you support single sign-on (SSO)?", a:"SSO via Google, Microsoft, and SAML 2.0 is available on the Enterprise plan."},
+  {q:"What happens to my data if I cancel?", a:"Your data is kept for 30 days after cancellation in case you want to reactivate, then it's permanently deleted."},
+  {q:"How do I contact customer support?", a:"You can reach us via the in-app chat, or email support@loop.example — we typically reply within a few hours."},
+  {q:"Can I change my billing email?", a:"Yes, go to Settings > Billing > Billing contact and update the email address there."}
+];
+const THRESHOLD = 0.18;
+
+/* ---------------------------------------------------------------------
+   Preprocessing: lowercase, strip punctuation, tokenize, remove stopwords
+--------------------------------------------------------------------- */
+const STOPWORDS = new Set(("a an the is are was were be been being do does did "+
+  "have has had i you he she it we they me him her us them my your his its our their "+
+  "this that these those to of in on at for with about as by from up down out so "+
+  "and or but if then than not no can could will would should may might must "+
+  "what how when where who why which there here").split(" "));
+
+function tokenize(text){
+  return text.toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter(t => t && !STOPWORDS.has(t));
+}
+
+/* ---------------------------------------------------------------------
+   TF-IDF (unigrams + bigrams) + cosine similarity, built at load time
+--------------------------------------------------------------------- */
+function ngrams(tokens){
+  const grams = [...tokens];
+  for(let i=0;i<tokens.length-1;i++) grams.push(tokens[i]+"_"+tokens[i+1]);
+  return grams;
+}
+
+const docsTokens = FAQS.map(f => ngrams(tokenize(f.q)));
+const vocab = [...new Set(docsTokens.flat())];
+const df = {};
+vocab.forEach(term => { df[term] = docsTokens.filter(d => d.includes(term)).length; });
+const N = docsTokens.length;
+
+function tf(tokens){
+  const counts = {};
+  tokens.forEach(t => counts[t] = (counts[t]||0)+1);
+  const maxCount = Math.max(1, ...Object.values(counts));
+  const out = {};
+  Object.entries(counts).forEach(([t,c]) => out[t] = 1 + Math.log(c)); // sublinear tf
+  return out;
+}
+
+function vectorize(tokens){
+  const tfMap = tf(tokens);
+  const vec = {};
+  Object.entries(tfMap).forEach(([term,f]) => {
+    const d = df[term] || 0;
+    if(d > 0){
+      const idf = Math.log((1+N)/(1+d)) + 1;
+      vec[term] = f * idf;
+    }
+  });
+  return vec;
+}
+
+function cosineSim(vecA, vecB){
+  let dot=0, magA=0, magB=0;
+  for(const k in vecA){ magA += vecA[k]*vecA[k]; if(vecB[k]) dot += vecA[k]*vecB[k]; }
+  for(const k in vecB){ magB += vecB[k]*vecB[k]; }
+  if(magA===0 || magB===0) return 0;
+  return dot / (Math.sqrt(magA)*Math.sqrt(magB));
+}
+
+const faqVectors = docsTokens.map(vectorize);
+
+function matchFAQ(userText){
+  const tokens = ngrams(tokenize(userText));
+  if(tokens.length===0) return [];
+  const userVec = vectorize(tokens);
+  const scored = FAQS.map((f,i) => ({faq:f, score: cosineSim(userVec, faqVectors[i])}));
+  scored.sort((a,b)=>b.score-a.score);
+  return scored;
+}
+
+function respond(userText){
+  const ranked = matchFAQ(userText);
+  if(ranked.length===0 || ranked[0].score < THRESHOLD){
+    return {
+      answer: "I'm not confident I have an answer for that. Could you rephrase, or ask something else about Loop?",
+      matched: false,
+      matchedQ: null,
+      confidence: ranked.length ? ranked[0].score : 0,
+      alternatives: ranked.slice(1,3).filter(r=>r.score>0.05).map(r=>r.faq.q)
+    };
+  }
+  return {
+    answer: ranked[0].faq.a,
+    matched: true,
+    matchedQ: ranked[0].faq.q,
+    confidence: ranked[0].score,
+    alternatives: ranked.slice(1,3).filter(r=>r.score >= THRESHOLD*0.5).map(r=>r.faq.q)
+  };
+}
+
+/* ---------------------------------------------------------------------
+   Chat UI wiring
+--------------------------------------------------------------------- */
+const messagesEl = document.getElementById('messages');
+const inputEl = document.getElementById('userInput');
+const sendBtn = document.getElementById('sendBtn');
+const suggestionsEl = document.getElementById('suggestions');
+
+function addMessage(role, html, metaText){
+  const wrap = document.createElement('div');
+  wrap.className = `msg ${role}`;
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.innerHTML = html;
+  wrap.appendChild(bubble);
+  if(metaText){
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    meta.textContent = metaText;
+    wrap.appendChild(meta);
+  }
+  messagesEl.appendChild(wrap);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+  return wrap;
+}
+
+function addAlternatives(container, alts){
+  if(!alts.length) return;
+  const box = document.createElement('div');
+  box.className = 'alt-list';
+  const label = document.createElement('div');
+  label.className = 'meta';
+  label.textContent = 'Did you mean:';
+  box.appendChild(label);
+  alts.forEach(q=>{
+    const btn = document.createElement('button');
+    btn.className = 'alt-btn';
+    btn.textContent = q;
+    btn.addEventListener('click', ()=> handleUserMessage(q));
+    box.appendChild(btn);
+  });
+  container.appendChild(box);
+}
+
+function showTyping(){
+  const wrap = document.createElement('div');
+  wrap.className = 'msg bot';
+  wrap.id = 'typingIndicator';
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble typing';
+  bubble.innerHTML = '<span></span><span></span><span></span>';
+  wrap.appendChild(bubble);
+  messagesEl.appendChild(wrap);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+function hideTyping(){
+  const el = document.getElementById('typingIndicator');
+  if(el) el.remove();
+}
+
+function handleUserMessage(text){
+  text = text.trim();
+  if(!text) return;
+  addMessage('user', escapeHtml(text));
+  inputEl.value = '';
+  sendBtn.disabled = true;
+  showTyping();
+
+  setTimeout(()=>{
+    hideTyping();
+    const result = respond(text);
+    const meta = result.matched
+      ? `matched: "${result.matchedQ}" · confidence ${result.confidence.toFixed(2)}`
+      : `no confident match · top score ${result.confidence.toFixed(2)}`;
+    const wrap = addMessage('bot', escapeHtml(result.answer), meta);
+    addAlternatives(wrap, result.alternatives);
+    sendBtn.disabled = false;
+    inputEl.focus();
+  }, 380 + Math.random()*280);
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+sendBtn.addEventListener('click', ()=> handleUserMessage(inputEl.value));
+inputEl.addEventListener('keydown', (e)=>{ if(e.key==='Enter') handleUserMessage(inputEl.value); });
+
+// Suggestion chips
+const starterQuestions = [
+  "how do I reset my password",
+  "is there a free trial",
+  "what payment methods do you take",
+  "do you support SSO"
+];
+starterQuestions.forEach(q=>{
+  const chip = document.createElement('button');
+  chip.className = 'chip';
+  chip.textContent = q;
+  chip.addEventListener('click', ()=> handleUserMessage(q));
+  suggestionsEl.appendChild(chip);
+});
+
+// Greeting
+addMessage('bot', "Hi! I'm the Loop FAQ bot. Ask me about pricing, billing, your account, or the app — I'll find the closest matching answer.");
+</script>
+</body>
+</html>
